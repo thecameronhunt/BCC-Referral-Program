@@ -27,12 +27,15 @@ export function period(ms){
   const p=Object.fromEntries(zone.formatToParts(ms).map(x=>[x.type,x.value]));
   return {month:p.year+"-"+p.month,quarter:p.year+" Q"+Math.ceil(Number(p.month)/3)};
 }
-export function discountFor(member,at){
-  return {name:"BCC Referral "+member.marker,criteria:{type:"ANY_ORDER"},template:{type:"PERCENTAGE",percentage:"10.00"},
+export const checkoutName = code => code.replace(/10$/, "") + " Discount Code";
+export function discountFor(member,at,staging=false){
+  return {name:staging?"BCC Referral "+member.marker:checkoutName(member.code),criteria:{type:"ANY_ORDER"},template:{type:"PERCENTAGE",percentage:"10.00"},
     trigger:{type:"CODE",promoCode:member.code},validFrom:at,isLimitedUses:false,isOncePerCustomer:false};
 }
 export function ownedDiscount(d,m){
-  return d?.name==="BCC Referral "+m.marker && d.trigger?.promoCode===m.code && d.template?.type==="PERCENTAGE" && Number(d.template.percentage)===10 && d.criteria?.type==="ANY_ORDER" && !d.isOncePerCustomer && !d.isLimitedUses && d.status==="ACTIVE" && !!d.id;
+  if (!d?.id || (m.discount_id && m.discount_id!==d.id)) return false;
+  const labeled=d.name==="BCC Referral "+m.marker || (m.discount_id===d.id && d.name===checkoutName(m.code));
+  return labeled && d.trigger?.type==="CODE" && d.trigger.promoCode===m.code && d.template?.type==="PERCENTAGE" && Number(d.template.percentage)===10 && d.criteria?.type==="ANY_ORDER" && !d.isOncePerCustomer && !d.isLimitedUses && d.status==="ACTIVE";
 }
 export function eventsFor(orders,docs,members){
   const codes=new Set(members.map(m=>m.code)), tx=new Map(), seen=new Set(), events=[];

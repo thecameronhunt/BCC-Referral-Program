@@ -1,4 +1,4 @@
-import { cardsFor, eventsFor, period, discountFor, ownedDiscount, norm, ownerReport, blockedReferralCode } from "./league.mjs";
+import { cardsFor, eventsFor, period, discountFor, ownedDiscount, norm, ownerReport, blockedReferralCode, checkoutName } from "./league.mjs";
 const env = (k)=>{
     const v = Deno.env.get(k);
     if (!v) throw Error("Missing configuration: " + k);
@@ -41,9 +41,9 @@ async function db(path, method = "GET", body, prefer = "return=representation") 
     const s = await r.text();
     return s ? JSON.parse(s) : null;
 }
-async function sq(path, body) {
+async function sq(path, body, method = body ? "POST" : "GET") {
     const r = await fetch("https://api.squarespace.com" + path, {
-        method: body ? "POST" : "GET",
+        method,
         headers: {
             Authorization: "Bearer " + env("SQUARESPACE_API_KEY"),
             "User-Agent": "Brick Church Cards Referral League",
@@ -175,13 +175,29 @@ async function choose(u, wanted) {
         });
     }
     const path = "/v1/commerce/discounts";
-    let result = (await sq(path + "?search=" + enc(m.code) + "&limit=1000")).discounts.find((x)=>x.trigger?.promoCode?.toUpperCase() === m.code);
+    let result = m.discount_id ? (await sq(path + "/" + enc(m.discount_id))).discount :
+        (await sq(path + "?search=" + enc(m.code) + "&limit=1000")).discounts.find((x)=>x.trigger?.promoCode?.toUpperCase() === m.code);
     if (result && !ownedDiscount(result, m)) {
-        await db("bcc_members?marker=eq." + m.marker + "&active=eq.false", "DELETE");
-        fail(409, "That code is already in use. Choose another.");
+        // A concurrent request may already have saved the ID and renamed the discount.
+        const latest = await one("owner_id=eq." + enc(u.id));
+        if (latest?.marker===m.marker && latest.discount_id===result.id && ownedDiscount(result, latest)) {
+            if (latest.active) return latest;
+            m=latest;
+        } else {
+            if (m.discount_id) fail(409,"This discount needs review. Please contact BCC.");
+            await db("bcc_members?marker=eq." + m.marker + "&discount_id=is.null&active=eq.false", "DELETE");
+            fail(409, "That code is already in use. Choose another.");
+        }
     }
-    if (!result) result = (await sq(path, discountFor(m, new Date().toISOString()))).discount;
+    if (!result && !m.discount_id) result = (await sq(path, discountFor(m, new Date().toISOString(),true))).discount;
     if (!ownedDiscount(result, m)) throw Error("Could not verify the created discount");
+    if (!m.discount_id) {
+        [m] = await db("bcc_members?marker=eq." + m.marker, "PATCH", {discount_id:result.id});
+    }
+    if (result.name !== checkoutName(m.code)) {
+        result = (await sq(path + "/" + enc(m.discount_id),discountFor(m,result.validFrom),"PUT")).discount;
+    }
+    if (!ownedDiscount(result,m) || result.name!==checkoutName(m.code)) throw Error("Checkout label was not verified");
     return (await db("bcc_members?marker=eq." + m.marker, "PATCH", {
         active: true,
         discount_id: result.id

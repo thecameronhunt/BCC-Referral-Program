@@ -20,7 +20,12 @@ function backend(){
  if(p==='/v1/commerce/discounts'){
  discountRequests++;
  if(!b)return ok({discounts});
- const d={...b,status:'ACTIVE',id:'d1'};discounts.push(d);if(timeout){timeout=false;throw Error('timeout after creation')}return ok({discount:d},201);
+ const d={...b,status:'ACTIVE',id:'d1'};discounts.push(d);if(timeout===true){timeout=false;throw Error('timeout after creation')}return ok({discount:d},201);
+ }
+ if(p==='/v1/commerce/discounts/d1'){
+   const d=discounts.find(x=>x.id==='d1');if(!d)return ok({},404);
+   if(opt.method==='PUT'){Object.assign(d,b);if(timeout==='rename'){timeout=false;throw Error('lost rename response')}}
+   return ok({discount:d});
  }
  if(p==='/rest/v1/rpc/bcc_check_scheduler')return ok(b.p_token==='a'.repeat(64));
  if(p==='/1.0/commerce/orders')return ok({result:[],pagination:{hasNextPage:false}});
@@ -29,7 +34,7 @@ function backend(){
  if(p==='/rest/v1/bcc_snapshots'){if(opt.method==='POST')return ok(null);const s=snapshots.get(q.get('period').slice(3));return ok(s?[{cards:s}]:[])}
  throw Error('Unexpected endpoint');};
  vm.runInNewContext(code,{Deno:{env:{get:k=>k==='SUPABASE_URL'?'https://test.example':'configured'},serve:fn=>handler=fn},console:{error(){}},fetch,Response,Date,Intl,crypto,TextEncoder});
- return {members,discounts,snapshots,get discountRequests(){return discountRequests},timeout:()=>timeout=true,storm:()=>storm=true,call:async(body,token='verified')=>{const r=await handler(new Request('https://test.example',{method:'POST',headers:{Authorization:'Bearer '+token},body:JSON.stringify(body)}));return [r.status,await r.json()]}};}
+ return {members,discounts,snapshots,get discountRequests(){return discountRequests},timeout:(stage=true)=>timeout=stage,storm:()=>storm=true,call:async(body,token='verified')=>{const r=await handler(new Request('https://test.example',{method:'POST',headers:{Authorization:'Bearer '+token},body:JSON.stringify(body)}));return [r.status,await r.json()]}};}
 test('inappropriate new codes never reach commerce or reserve a member; the same session can retry',async()=>{
  const s=backend();
  for(const code of ['fuCK10','PKMN5H1T10','B1TTTCH10','N1GG3R10','F4GG0T10','TEAMASS10','C0CK10','F2U2C2K10']){
@@ -42,12 +47,17 @@ test('confirmed signup survives a lost create response and returns the same acti
  s.timeout();assert.equal((await s.call({action:'issue',code:'BCC10'}))[0],503);const [status,d]=await s.call({action:'issue',code:'OTHER10'});assert.equal(status,200);assert.equal(d.code,'BCC10');assert.equal(s.discounts.length,1);assert.equal((await s.call({action:'status'}))[1].code,'BCC10');});
 test('fixed signup suffix uses the same code for checkout and the leaderboard',async()=>{
  for(const [stem,full] of [['gengar','GENGAR10'],['PORYGON2','PORYGON210'],['ROUTE10','ROUTE1010'],['ab','AB10'],['A'.repeat(22),'A'.repeat(22)+'10']]){
-   const s=backend(),[status,d]=await s.call({action:'issue',codeStem:stem});assert.equal(status,200);assert.equal(d.code,full);assert.equal(d.alias,full);assert.equal(s.discounts[0].trigger.promoCode,full);
+   const s=backend(),[status,d]=await s.call({action:'issue',codeStem:stem});assert.equal(status,200);assert.equal(d.code,full);assert.equal(d.alias,full);assert.equal(s.discounts[0].trigger.promoCode,full);assert.equal(s.discounts[0].name,stem.toUpperCase()+' Discount Code');
  }
  const s=backend();for(const stem of ['','a','two words','A'.repeat(23),'FUCK',{}])assert.equal((await s.call({action:'issue',codeStem:stem}))[0],400);
  assert.equal(s.discountRequests,0);assert.equal(s.members.length,0);
 });
 test('existing merchant code cannot be claimed',async()=>{const s=backend();s.discounts.push({id:'merchant',trigger:{promoCode:'TAKEN10'}});assert.equal((await s.call({action:'issue',codeStem:'taken'}))[0],409);assert.equal(s.members.length,0);});
+test('lost rename response resumes by saved ID and never issues a second discount',async()=>{
+ const s=backend();s.timeout('rename');assert.equal((await s.call({action:'issue',codeStem:'Referral'}))[0],503);
+ assert.equal(s.members[0].discount_id,'d1');assert.ok(!s.members[0].active);assert.equal(s.discounts[0].name,'REFERRAL Discount Code');
+ assert.equal((await s.call({action:'issue',codeStem:'Referral'}))[0],200);assert.equal(s.discounts.length,1);
+});
 test('only the scheduler can publish, and upstream failure keeps previous results',async()=>{const s=backend();assert.equal((await s.call({action:'refresh'}))[0],401);assert.equal((await s.call({action:'refresh'},'a'.repeat(64)))[0],200);const first=JSON.stringify([...s.snapshots]);s.storm();assert.equal((await s.call({action:'refresh'},'a'.repeat(64)))[0],503);assert.equal(JSON.stringify([...s.snapshots]),first);});
 test('a public shopping code cannot open an invite scorecard',async()=>{const s=backend();assert.equal((await s.call({action:'invite',key:'REV10'}))[0],401);});
 
