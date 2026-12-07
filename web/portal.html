@@ -15,7 +15,7 @@
 <form data-emailform><label>Email address <input type="email" autocomplete="email" name="email" required></label><button>Email me a sign-in code</button></form>
 <form data-otpform hidden><label>Code from your email <input name="pin" inputmode="numeric" autocomplete="one-time-code" required></label><button>Confirm email</button> <button type="button" class="sub" data-otheremail>Use another email</button></form>
 <form data-chooseform hidden><label>Choose your shopping code <input name="code" placeholder="YOURNAME10" maxlength="24" pattern="[A-Za-z0-9]{2,22}10" required></label><p>Use letters and numbers and end in 10. Your code will also be your leaderboard name.</p><button>Create my 10% code</button></form>
-<form data-claimform hidden><label>Already have a private invite? <input name="key" type="password" autocomplete="off"></label><button>Link my existing scorecard</button></form>
+<details data-linkinvite hidden><summary>Link an existing BCC invite (optional)</summary><form data-claimform hidden><label>Already have a private invite? <input name="key" type="password" autocomplete="off"></label><button>Link my existing scorecard</button></form></details>
 
 <form data-form><label for="bcc-league-key">Private sign-in key</label><div class="actions"><input id="bcc-league-key" type="password" spellcheck="false" autocomplete="off" required><button type="submit">Sign in</button></div></form><p role="status" class="err" data-error></p><button class="sub" type="button" data-preview>Preview a sample scorecard</button><noscript>Enable JavaScript to open a scorecard.</noscript></div>
 <div data-view hidden><div data-badge class="sample" hidden>Sample scorecard · fictional activity</div><div class="cap" data-season></div><h2 tabindex="-1" data-name></h2><div data-backwrap hidden style="margin:12px 0 18px"><button type="button" data-back>Back to code entry</button></div><div>Shopping code &nbsp;<span class="code" data-code></span></div><div class="grid"><div class="tile"><div class="cap">Transactions using your code</div><strong class="big" data-total></strong><p class="muted" data-month></p></div><div class="tile"><div class="cap">Leaderboard progress</div><h2 data-rank></h2><div class="stamps" aria-hidden="true" data-stamps></div><p data-unlock></p></div></div>
@@ -33,7 +33,7 @@ q('preview').onclick=()=>{rev++;put('error','');input.value='';draw({season:'Sam
 const project="https://gwnhuvdbaghcynbafpxo.supabase.co",apiKey="sb_publishable_AEeQS1L0U8lgDoF0F7o_ug_Qbl63Mvp";
 let session="",loginEmail="";
 const emailForm=q("emailform"),otpForm=q("otpform"),chooseForm=q("chooseform"),claimForm=q("claimform");
-function clearAuth(){session="";loginEmail="";for(const f of [emailForm,otpForm,chooseForm,claimForm])f.reset();emailForm.hidden=false;otpForm.hidden=chooseForm.hidden=claimForm.hidden=true;}
+function clearAuth(){session="";loginEmail="";for(const f of [emailForm,otpForm,chooseForm,claimForm])f.reset();emailForm.hidden=false;q("form").hidden=false;q("linkinvite").hidden=true;otpForm.hidden=chooseForm.hidden=claimForm.hidden=true;}
 async function post(path,body,auth=false){
  const r=await fetch(project+path,{method:"POST",credentials:"omit",cache:"no-store",headers:{"Content-Type":"application/json",apikey:apiKey,...(auth?{Authorization:"Bearer "+session}:{})},body:JSON.stringify(body)});
  const data=await r.json();if(!r.ok)throw Error(data.error_description||data.msg||data.error||"Please try again.");return data;
@@ -44,7 +44,7 @@ submit(emailForm,async turn=>{const address=emailForm.elements.email.value.trim(
  if(turn!==rev)return;loginEmail=address;emailForm.hidden=true;otpForm.hidden=false;put("error","Check your email for a one-time sign-in code.");otpForm.elements.pin.focus();});
 submit(otpForm,async turn=>{const u=await post("/auth/v1/verify",{email:loginEmail,token:otpForm.elements.pin.value.trim(),type:"email"});
  if(turn!==rev)return;session=u.access_token;const d=await call({action:"status"});if(turn!==rev)return;
- otpForm.hidden=true;if(!d.choose){draw(d,false);return}chooseForm.hidden=claimForm.hidden=false;if(d.pending)chooseForm.elements.code.value=d.pending;chooseForm.elements.code.focus();});
+ otpForm.hidden=true;if(!d.choose){draw(d,false);return}q("form").hidden=true;q("linkinvite").hidden=false;chooseForm.hidden=claimForm.hidden=false;if(d.pending)chooseForm.elements.code.value=d.pending;chooseForm.elements.code.focus();});
 submit(chooseForm,async turn=>{const d=await call({action:"issue",code:chooseForm.elements.code.value});if(turn===rev)draw(d,false)});
 submit(claimForm,async turn=>{const d=await call({action:"claim",key:claimForm.elements.key.value.trim()});if(turn===rev){claimForm.reset();draw(d,false)}});
 submit(q("form"),async turn=>{const pass=input.value.trim();input.value="";const d=await call({action:"invite",key:pass},false);if(turn===rev)draw(d,false)});

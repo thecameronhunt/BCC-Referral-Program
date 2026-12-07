@@ -12,5 +12,5 @@ test("cancel, refund, partial payment, self-referral, test and void",()=>{const 
 test("split payment gets paid-at time of final installment",()=>{const {orders,tx}=data(1);const p=tx[0].payments[0];p.amount={currency:"USD",value:4};tx[0].payments.push({...p,amount:{currency:"USD",value:5},paidOn:stamp});assert.equal(eventsFor(orders,tx,roster)[0].when,Date.parse(stamp));});
 test("quarter changes at midnight in Nashville",()=>{assert.equal(period(Date.parse("2027-04-01T04:59:59Z")).quarter,"2027 Q1");assert.equal(period(Date.parse("2027-04-01T05:00:00Z")).quarter,"2027 Q2")});
 test("discount retries only adopt the same verified referral discount",()=>{const m={marker:"test",code:"TEST10"},d={...discountFor(m,stamp),id:"sq1",status:"ACTIVE"};
- assert.ok(ownedDiscount(d,m));assert.equal(d.template.percentage,10);assert.ok(!ownedDiscount({...d,name:"Another store promotion"},m));assert.ok(!ownedDiscount({...d,isOncePerCustomer:true},m));});
+ assert.ok(ownedDiscount(d,m));assert.equal(d.template.percentage,"10.00");assert.ok(!ownedDiscount({...d,name:"Another store promotion"},m));assert.ok(!ownedDiscount({...d,isOncePerCustomer:true},m));});
 

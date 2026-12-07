@@ -53,6 +53,8 @@ async function sq(path, body) {
     });
     if (!r.ok) {
         if (r.status === 409) fail(409, "Code creation is pending or the code is in use. Try again.");
+        console.error("Squarespace referral request", body ? "create" : "read", r.status);
+        if(body) fail(503,"Your email is verified. Squarespace could not activate your code yet. Keep this page open and retry, or contact BCC.");
         throw Error("Commerce returned " + r.status);
     }
     return await r.json();
@@ -96,7 +98,7 @@ async function refresh() {
         else lo = mid;
     }
     const prev = new Date(lo).toISOString();
-    if (prev >= "2026-12-01") {
+    if (period(lo).month >= "2026-12") {
         const s = cardsFor(roster, ev, prev);
         await db("bcc_snapshots?on_conflict=period", "POST", {
             period: "closed " + period(lo).month,

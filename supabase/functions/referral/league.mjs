@@ -5,7 +5,7 @@ export function period(ms){
   return {month:p.year+"-"+p.month,quarter:p.year+" Q"+Math.ceil(Number(p.month)/3)};
 }
 export function discountFor(member,at){
-  return {name:"BCC Referral "+member.marker,criteria:{type:"ANY_ORDER"},template:{type:"PERCENTAGE",percentage:10},
+  return {name:"BCC Referral "+member.marker,criteria:{type:"ANY_ORDER"},template:{type:"PERCENTAGE",percentage:"10.00"},
     trigger:{type:"CODE",promoCode:member.code},validFrom:at,isLimitedUses:false,isOncePerCustomer:false};
 }
 export function ownedDiscount(d,m){
