@@ -10,8 +10,33 @@
 #bcc-league .muted{color:#684e47;font-size:15px}#bcc-league .sample{display:inline-block;color:#683c1e;background:#ffe5bb;padding:4px 9px;border-radius:5px;font-weight:700;margin-bottom:12px}#bcc-league .grid{display:grid;gap:14px;grid-template-columns:1.3fr 1fr;margin:18px 0}#bcc-league .tile{border:1px solid var(--gold);border-radius:14px;background:white;padding:18px}#bcc-league .big{font-size:clamp(54px,10vw,88px);font-weight:800;letter-spacing:-.06em;line-height:1.04;display:block}#bcc-league .stamps{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:4px;margin:12px 0}#bcc-league .stamps i{height:24px;border:1px dashed #ac8b7d;border-radius:4px;transform:skew(-7deg)}#bcc-league .stamps i.on{background:linear-gradient(125deg,#873e35,#bd7361);border:1px solid #873e35}#bcc-league .row{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:7px 0;border-bottom:1px solid #e9dacc}#bcc-league .code{font-weight:800;overflow-wrap:anywhere}#bcc-league .prizes{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}#bcc-league .prizes span{background:#f1e4d4;padding:5px 10px;border-radius:6px;font-weight:700}#bcc-league .err{color:#882a20}#bcc-league .err:not(:empty){margin:10px 0}#bcc-league .fresh{margin-top:12px}#bcc-league .foot{padding:12px clamp(18px,4vw,40px);border-top:1px solid var(--gold);background:#f3e8db;color:#5e443b}
 @media(max-width:640px){#bcc-league{padding:4px;margin:12px auto}#bcc-league .grid{grid-template-columns:1fr}#bcc-league .actions input{width:100%}#bcc-league .mast{padding:24px 18px}}
 #bcc-league .owner-metrics{display:flex;gap:12px;flex-wrap:wrap;margin:18px 0}#bcc-league .owner-metrics>div{flex:1 1 125px;border-radius:12px;padding:12px 16px;background:#f2e5d4}#bcc-league .owner-metrics strong{display:block;font-size:1.8rem;line-height:1.15}#bcc-league .owner-scroll{overflow-x:auto;margin:12px 0}#bcc-league table{width:100%;border-collapse:collapse;color:inherit;font:inherit;font-size:15px}#bcc-league th,#bcc-league td{text-align:left;padding:9px;border-bottom:1px solid var(--gold);white-space:nowrap}#bcc-league th{background:#f3e8db}#bcc-league [data-owner] h2{margin-top:8px}
+#bcc-league .league-hero{position:relative;isolation:isolate;overflow:hidden;background:linear-gradient(118deg,#341816 10%,#662e27 72%,#873d31);padding:clamp(24px,4vw,48px)}
+#bcc-league .league-hero:after{content:"";position:absolute;z-index:-1;right:-95px;top:-105px;width:300px;height:300px;border:2px solid #f4d4a929;border-radius:50%;box-shadow:0 0 0 18px #f4d4a910,0 0 0 36px #f4d4a914;pointer-events:none}
+#bcc-league .league-splash h1{font-size:clamp(35px,5.2vw,64px);line-height:1.04;font-weight:800;letter-spacing:-.025em;text-transform:none;max-width:19ch;margin:14px 0}
+#bcc-league .league-splash h1 em{font-style:normal;color:#ffda8b}#bcc-league .league-lead{font-size:clamp(17px,2vw,21px);max-width:54ch}
+#bcc-league .league-podium{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;list-style:none;margin:20px 0 12px;padding:0;max-width:560px}
+#bcc-league .league-podium li{display:grid;gap:4px;list-style:none;margin:0;padding:clamp(9px,2vw,17px);background:#f0deb9;color:#361b17;border-radius:9px;border-top:4px solid #c57a33}
+#bcc-league .league-podium li:first-child{background:#ffda8b;border-color:#ffb63e}#bcc-league .league-podium li:nth-child(2){background:#efedeb;border-color:#b4b6b7}
+#bcc-league .league-podium span{font-size:clamp(12px,1.7vw,15px);font-weight:700}#bcc-league .league-podium strong{font-size:clamp(27px,4vw,44px);line-height:1}
+#bcc-league .league-year{font-size:16px;color:#fff4e1}#bcc-league [data-jump]{margin-top:18px;background:#fff5df;color:#542620}
+#bcc-league .league-rules{padding:22px clamp(18px,4vw,40px);border-bottom:1px solid var(--gold);background:#faf0df}
+#bcc-league .league-rules h2{font-size:clamp(23px,3vw,32px);text-transform:none}#bcc-league .league-rules ol{padding:0 0 0 1.4em;margin:8px 0 0}#bcc-league .league-rules li{margin:.45em 0;list-style:decimal}#bcc-league .league-rules li::marker{color:#823b31;font-weight:bold}
+#bcc-league:has([data-login][hidden]) :is(.league-splash,.league-rules){display:none}#bcc-league:has([data-login][hidden]) .league-hero{padding:16px clamp(18px,4vw,40px)}
 </style>
-<div class="card"><header class="mast"><div class="cap">Brick Church Cards</div><h1>Referral League</h1><p>Share a code. Track your sales. Climb the leaderboard.</p></header>
+<div class="card"><header class="mast league-hero">
+<div class="cap">Brick Church Cards &nbsp;/&nbsp; Referral League</div>
+<div class="league-splash"><h1>Do you have what it takes to <em>catch &rsquo;em all?</em></h1>
+<p class="league-lead">Finish in the top three each month to win Brick Church Cards store credit.</p>
+<ol class="league-podium" aria-label="Monthly store credit prizes">
+<li><span>1st place</span><strong>$90</strong></li>
+<li><span>2nd place</span><strong>$45</strong></li>
+<li><span>3rd place</span><strong>$30</strong></li></ol>
+<p class="league-year">Win first place all 12 months and earn <strong>$1,080 in store credit</strong> in a year.</p>
+<button type="button" data-jump>Get my code or open my scorecard &darr;</button></div></header>
+<section class="league-rules" aria-labelledby="bcc-rules-title"><h2 id="bcc-rules-title">How to get on the board</h2>
+<ol><li><strong>Share your 10% code.</strong> Friends enter it at checkout. Each paid referral order earns one point, up to five points per shopper each quarter across all referral codes. Canceled or refunded orders earn no points.</li>
+<li><strong>Reach 10 points.</strong> Two friends can get you there with five qualifying orders each. Ten friends can do it with one order each. A shopper&rsquo;s sixth order still gets the discount.</li>
+<li><strong>Keep climbing.</strong> Once you qualify, every additional point helps your rank. The top three at month-end win store credit. Points carry over between months in the same quarter, so you can win up to three times before standings reset.</li></ol></section>
 <div class="body"><div data-login><h2>Open your scorecard</h2><p>Sign in with your email to request a 10% shopping code or open your scorecard. If you already have an invite, your private key still works below.</p>
 <form data-emailform><label>Email address <input type="email" autocomplete="email" name="email" required></label><button>Email me a sign-in code</button></form>
 <form data-otpform hidden><label>Code from your email <input name="pin" inputmode="numeric" autocomplete="one-time-code" required></label><button>Confirm email</button> <button type="button" class="sub" data-otheremail>Use another email</button></form>
@@ -26,7 +51,7 @@
 <div class="owner-scroll" tabindex="0" aria-label="Active referral codes and standings"><table><thead><tr><th scope="col">Position</th><th scope="col">Shopping code</th><th scope="col">Points</th><th scope="col">Quarter orders</th><th scope="col">Month orders</th><th scope="col">Leaderboard</th></tr></thead><tbody data-owner-rows></tbody></table></div>
 <p class="muted">Positions are based on quarter points. Codes with zero points have no position. A dash in an order or points column means the next daily refresh is pending.</p>
 <div class="actions"><button data-owner-back type="button">My scorecard</button><button class="sub" data-owner-out type="button">Sign out</button></div></div>
-<footer class="foot"><div class="cap">Pilot prize preview · monthly</div><div class="prizes"><span>1st · $90</span><span>2nd · $45</span><span>3rd · $30</span></div><small>Earn 1 point per qualifying order. Each shopper can earn referrers up to 5 points total per quarter, even if they use different codes. Reach 10 points to join the leaderboard. Proposed prizes in product or BCC store credit. Standings reset each quarter.</small><small data-reset></small></footer></div></section>
+<footer class="foot"><div class="cap">Season calendar</div><small>Prizes are awarded monthly. Standings reset on January 1, April 1, July 1, and October 1.</small><small data-reset></small></footer></div></section>
 <script type="application/json" id="bcc-league-records">{}</script>
 <script>
 (()=>{const root=document.getElementById('bcc-league');if(!root||root.dataset.ready)return;root.dataset.ready='1';const q=k=>root.querySelector('[data-'+k+']'),put=(k,v)=>q(k).textContent=v,input=root.querySelector('#bcc-league-key');let rev=0;
@@ -67,7 +92,8 @@ async function showOwner(){
 }
  q("owner-open").onclick=showOwner;q("owner-back").onclick=()=>{if(lastCard)draw(lastCard,false);else close()};q("owner-out").onclick=close;
  window.addEventListener("pagehide",()=>{if(session)close()});
- q("otheremail").onclick=()=>{rev++;clearAuth();put("error","");emailForm.elements.email.focus()};
+ q("jump").onclick=()=>{const fields=q("login").querySelectorAll("input");const target=Array.from(fields).find(f=>f.getClientRects().length);if(target){target.focus({preventScroll:true});target.scrollIntoView({block:"center"})}};
+q("otheremail").onclick=()=>{rev++;clearAuth();put("error","");emailForm.elements.email.focus()};
 
 
 })();
