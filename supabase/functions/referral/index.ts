@@ -1,4 +1,4 @@
-import { cardsFor, eventsFor, period, discountFor, ownedDiscount, norm } from "./league.mjs";
+import { cardsFor, eventsFor, period, discountFor, ownedDiscount, norm, ownerReport } from "./league.mjs";
 const env = (k)=>{
     const v = Deno.env.get(k);
     if (!v) throw Error("Missing configuration: " + k);
@@ -138,6 +138,9 @@ async function legacy(pass) {
     if (!m) fail(401, "That invite key did not open a scorecard.");
     return m;
 }
+async function isDashboardOwner(id) {
+    return (await db("bcc_dashboard_owners?select=user_id&user_id=eq."+enc(id)+"&limit=1")).length===1;
+}
 async function card(m) {
     const season = period(Date.now()).quarter, snap = (await db("bcc_snapshots?select=cards&period=eq." + enc(season)))[0]?.cards;
     const stats = snap?.members[m.code] || {
@@ -206,12 +209,19 @@ Deno.serve(async (req)=>{
         }
         if (body.action === "invite") return json(await card(await legacy(String(body.key || ""))));
         const u = await user(req);
+        if (body.action === "ownerDashboard") {
+            if (!await isDashboardOwner(u.id)) fail(403, "This dashboard is private.");
+            const season = period(Date.now()).quarter;
+            const [roster, snapshots] = await Promise.all([members(), db("bcc_snapshots?select=cards&period=eq." + enc(season))]);
+            return json(ownerReport(roster,snapshots[0]?.cards,Date.now()));
+        }
         if (body.action === "status") {
             const m = await one("owner_id=eq." + enc(u.id));
-            return json(m?.active ? await card(m) : {
+            const status = m?.active ? await card(m) : {
                 choose: true,
                 pending: m?.code || null
-            });
+            };
+            return json({...status, ownerAccess:await isDashboardOwner(u.id)});
         }
         if (body.action === "issue") return json(await card(await choose(u, body.code)));
         if (body.action === "claim") {

@@ -14,3 +14,12 @@ test("quarter changes at midnight in Nashville",()=>{assert.equal(period(Date.pa
 test("discount retries only adopt the same verified referral discount",()=>{const m={marker:"test",code:"TEST10"},d={...discountFor(m,stamp),id:"sq1",status:"ACTIVE"};
  assert.ok(ownedDiscount(d,m));assert.equal(d.template.percentage,"10.00");assert.ok(!ownedDiscount({...d,name:"Another store promotion"},m));assert.ok(!ownedDiscount({...d,isOncePerCustomer:true},m));});
 
+import {ownerReport} from "../supabase/functions/referral/league.mjs";
+test("owner positions preserve qualifying tiebreaks, shared provisional ranks, zero and missing data",()=>{
+ const points=[12,12,6,6,1,0],roster=[..."ABCDEFG"].map(code=>({code,alias:code}));
+ const snapshot={asOf:stamp,members:Object.fromEntries(points.map((n,i)=>[roster[i].code,{points:n,transactions:i,thisMonth:1,rank:i<2?2-i:null}]))};
+ const d=ownerReport(roster,snapshot,Date.parse(stamp));
+ assert.deepEqual(d.rows.map(r=>[r.code,r.position]),[["B",1],["A",2],["C",3],["D",3],["E",5],["F",null],["G",null]]);
+ assert.equal(d.rows.at(-1).points,null);assert.equal(d.rows[5].points,0);
+ assert.equal(ownerReport(roster,snapshot,Date.parse("2027-03-01T12:00:00Z")).rows[0].monthOrders,null);
+});

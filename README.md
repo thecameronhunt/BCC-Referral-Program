@@ -17,3 +17,7 @@ The first five paid, unrefunded orders per normalized shopper email earn one poi
 
 The pilot rebuild reads paginated orders and payment documents in memory and persists only aggregate results and member records. If a full refresh exceeds the Edge Function limits as order volume grows, move ingestion to a paginated background worker. Failed or incomplete runs leave the prior live snapshot intact. Monitor daily timestamps. Supabase Free projects may pause, and public signup requires custom SMTP. Reserve the four existing shopping codes and keep the legacy page live until cutover is verified.
 
+
+## Private owner dashboard
+
+Open https://www.brickchurchcards.com/referral-league#owner and sign in by email. The Edge Function checks the verified account ID against bcc_dashboard_owners before fetching any owner report. A private invite grants access only to its scorecard. The roster includes every active code. Official ranks use normal league tiebreaks, provisional ties share a position, and zero-point codes are unplaced. A missing snapshot stays marked as pending. No buyer details, email addresses or sign-in keys are included in the dashboard response.

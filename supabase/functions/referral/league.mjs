@@ -42,3 +42,16 @@ export function cardsFor(members,events,stamp){
   return {season:p.quarter,asOf:stamp,board:ranked.map(({alias,points})=>({alias,points})),members:Object.fromEntries([...by].map(([k,{last,...v}])=>[k,v]))};
 }
 
+export function ownerReport(roster,snapshot,now){
+  const current=period(now), asOf=snapshot?.asOf||null;
+  const sameMonth=asOf && period(Date.parse(asOf)).month===current.month;
+  const rows=roster.map(({code,alias})=>{
+    const sc=snapshot?.members?.[code];
+    return {code,alias,points:sc?.points??null,transactions:sc?.transactions??null,
+      monthOrders:sameMonth?(sc?.thisMonth??null):null,leagueRank:sc?.rank??null,position:null};
+  }).sort((a,b)=>(b.points??-1)-(a.points??-1)||(a.leagueRank??Infinity)-(b.leagueRank??Infinity)||a.code.localeCompare(b.code));
+  let lastPoints=null,groupPosition=null;
+  rows.forEach((r,i)=>{if(r.points!==lastPoints)groupPosition=i+1;lastPoints=r.points;
+    r.position=r.points>0?(r.leagueRank||groupPosition):null;});
+  return {season:current.quarter,asOf,rows};
+}

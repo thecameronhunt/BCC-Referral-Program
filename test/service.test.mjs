@@ -9,7 +9,8 @@ function backend(){
  const ok=(v,status=200)=>Response.json(v,{status});
  const fetch=async(url,opt)=>{
  const u=new URL(url),p=u.pathname,q=u.searchParams,b=opt.body&&JSON.parse(opt.body);
- if(p==='/auth/v1/user'){emails++;return opt.headers.Authorization==='Bearer verified'?ok({id:'user1',email:'owner@example.test',email_confirmed_at:'today'}):ok({},401)}
+ if(p==='/auth/v1/user'){emails++;if(opt.headers.Authorization==='Bearer actual-owner')return ok({id:'owner-user',email:'verified@example.test',email_confirmed_at:'today'});return opt.headers.Authorization==='Bearer verified'?ok({id:'user1',email:'owner@example.test',email_confirmed_at:'today'}):ok({},401)}
+ if(p==='/rest/v1/bcc_dashboard_owners')return ok(q.get('user_id')==='eq.owner-user'?[{user_id:'owner-user'}]:[]);
  if(p==='/rest/v1/bcc_members'){
  const by=(key)=>q.has(key)?members.filter(m=>m[key]===q.get(key).slice(3)):members;
  if(opt.method==='GET')return ok(q.has('owner_id')?by('owner_id'):q.has('invite_digest')?by('invite_digest'):members.filter(m=>m.active));
@@ -34,3 +35,9 @@ test('existing merchant code cannot be claimed',async()=>{const s=backend();s.di
 test('only the scheduler can publish, and upstream failure keeps previous results',async()=>{const s=backend();assert.equal((await s.call({action:'refresh'}))[0],401);assert.equal((await s.call({action:'refresh'},'a'.repeat(64)))[0],200);const first=JSON.stringify([...s.snapshots]);s.storm();assert.equal((await s.call({action:'refresh'},'a'.repeat(64)))[0],503);assert.equal(JSON.stringify([...s.snapshots]),first);});
 test('a public shopping code cannot open an invite scorecard',async()=>{const s=backend();assert.equal((await s.call({action:'invite',key:'REV10'}))[0],401);});
 
+test("owner dashboard requires a verified allowed account, returns only aggregate fields",async()=>{
+ const s=backend();s.members.push({code:"EX10",alias:"Collector",active:true,owner_email:"private@example.test",invite_digest:"secret"});
+ assert.equal((await s.call({action:"ownerDashboard"},"invalid"))[0],401);
+ assert.equal((await s.call({action:"ownerDashboard",ownerAccess:true,user_id:"owner-user"}))[0],403);
+ const [status,d]=await s.call({action:"ownerDashboard"},"actual-owner");assert.equal(status,200);assert.equal(d.rows[0].code,"EX10");assert.equal(d.rows[0].points,null);assert.doesNotMatch(JSON.stringify(d),/private@example|secret|owner_email/);
+});
