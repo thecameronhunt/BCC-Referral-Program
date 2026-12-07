@@ -1,5 +1,28 @@
 const zone = new Intl.DateTimeFormat("en-US",{timeZone:"America/Chicago",year:"numeric",month:"2-digit",day:"2-digit"});
 export const norm = s => String(s ?? "").trim().toLowerCase();
+
+// English-language moderation for public handles. Search distinctive terms anywhere.
+// Short or ambiguous terms need handle boundaries so names like Froslass still work.
+const blockedParts = `fuck fuk fck phuck phuk shit bitch biatch cunt twat wank asshole asshat asswipe
+ dumbass jackass badass dickhead dickwad dickface dickpic dickbag cockhead cocksuck bullshit horseshit
+ piss bastard douchebag motherfkr mofo pussy porn blowjob jizz cumshot
+ nigger nigga niglet faggot faggit fagot fagboy faglord fagbag retard trann nignog
+ kike wetback beaner sandnigg towelhead raghead spastic golliwog heilhitler siegheil whitepower
+ cockface dickless jackoff jerkoff arsehole`;
+const blockedHandles = `ass arse dick cock fag fags dyke spic spick gook coon slut whore hoe homo rape rapist
+ nazi nazis hell damn crap cum tit tits turd prick wop wops jap japs tranny poof chink`;
+const aliases = {a:"[a4]",b:"[b8]",e:"[e3]",g:"[g69]",i:"[i1l]",l:"[l1]",o:"[o0]",s:"[s5]",t:"[t7]",z:"[z2]"};
+function terms(text) {
+  return text.trim().split(/\s+/).map(word=>word.match(/(.)\1*/g).map(run=>
+    (aliases[run[0]]||run[0])+"{"+run.length+",}").join("")).join("|");
+}
+const partsPattern = new RegExp(terms(blockedParts));
+const handlePattern = new RegExp("^(?:[0-9x]|the|its|real|team|pkmn|poke|trainer|collector|lord|big|little|mr|mrs|im)*"
+  +"(?:"+terms(blockedHandles)+")(?:[0-9x]|s|er|ing|head|face|lord|master|man|boy|girl|king|queen|cards|tcg|trainer|collector|lover|fan|gang|crew)*$");
+export function blockedReferralCode(code) {
+  const stem=code.slice(0,-2).toLowerCase(); // Exclude the required discount suffix.
+  return [stem,stem.replace(/[0-9]/g,"")].some(s=>partsPattern.test(s)||handlePattern.test(s));
+}
 export function period(ms){
   const p=Object.fromEntries(zone.formatToParts(ms).map(x=>[x.type,x.value]));
   return {month:p.year+"-"+p.month,quarter:p.year+" Q"+Math.ceil(Number(p.month)/3)};

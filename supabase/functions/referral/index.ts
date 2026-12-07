@@ -1,4 +1,4 @@
-import { cardsFor, eventsFor, period, discountFor, ownedDiscount, norm, ownerReport } from "./league.mjs";
+import { cardsFor, eventsFor, period, discountFor, ownedDiscount, norm, ownerReport, blockedReferralCode } from "./league.mjs";
 const env = (k)=>{
     const v = Deno.env.get(k);
     if (!v) throw Error("Missing configuration: " + k);
@@ -164,6 +164,7 @@ async function choose(u, wanted) {
     if (!m) {
         const code = String(wanted || "").trim().toUpperCase();
         if (!/^[A-Z0-9]{2,22}10$/.test(code)) fail(400, "Use letters and numbers and end your code in 10.");
+        if (blockedReferralCode(code)) fail(400, "Please choose a different referral code. Keep it family-friendly for the leaderboard.");
         const found = await sq("/v1/commerce/discounts?search=" + enc(code) + "&limit=1000");
         if (found.discounts.some((x)=>x.trigger?.promoCode?.toUpperCase() === code)) fail(409, "That code is already in use.");
         [m] = await db("bcc_members", "POST", {

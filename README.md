@@ -13,6 +13,8 @@ Self-service signup and private scorecards for the existing unlisted Squarespace
 
 ## Rules and operation
 
+Self-service signup screens the chosen code before reserving it or contacting Squarespace. The server checks common English profanity and slurs, including common digit substitutions and repeated letters. Rejected choices leave the verified session available for another attempt. Existing codes and private invites are unchanged. Maintain the word lists in `supabase/functions/referral/league.mjs` and add a test for each reported miss or false positive.
+
 The first five paid, unrefunded orders per normalized shopper email earn one point each across all codes each Nashville calendar quarter. A sixth order counts toward transactions. An identified self-purchase counts as a transaction and awards no points. Ten points opens the leaderboard. Ties go to the first to reach the tied score, then code. Scores rebuild daily at 12:17 UTC. The first successful run in a new month preserves the previous month's standings based on orders and refunds visible at that run. Review results before awarding prizes. Money and prizes are never distributed automatically.
 
 The pilot rebuild reads paginated orders and payment documents in memory and persists only aggregate results and member records. If a full refresh exceeds the Edge Function limits as order volume grows, move ingestion to a paginated background worker. Failed or incomplete runs leave the prior live snapshot intact. Monitor daily timestamps. Supabase Free projects may pause, and public signup requires custom SMTP. Reserve the four existing shopping codes and keep the legacy page live until cutover is verified.

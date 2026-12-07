@@ -1,6 +1,11 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {cardsFor,eventsFor,period,discountFor,ownedDiscount} from "../supabase/functions/referral/league.mjs";
+import {cardsFor,eventsFor,period,discountFor,ownedDiscount,blockedReferralCode} from "../supabase/functions/referral/league.mjs";
+test("allow existing codes, legitimate collector handles and Pokemon with ambiguous substrings",()=>{
+ for(const code of ["REV10","ANDY10","PKMNPATRICK10","DENKI10","TESTING10","FROSLASS10","PASSIMIAN10","NOSEPASS10","COFAGRIGUS10","SHELLDER10","PIDOVE10","CLASSICCARDS10","DRAGON15110"]){
+   assert.equal(blockedReferralCode(code),false,code);
+ }
+});
 const roster=["REV10","ANDY10"].map(code=>({code,alias:code,owner_email:"owner@example.test"})),stamp="2027-02-20T12:00:00Z";
 function data(n){const orders=[],tx=[];for(let i=0;i<n;i++){const id="o"+i,date=new Date(Date.UTC(2027,1,1,12,i)).toISOString(),amount={currency:"USD",value:"9.00"};
 orders.push({id,grandTotal:amount,customerEmail:i<6?" A@example.test ":"b@example.test",discountLines:[{promoCode:i===5?"ANDY10":"REV10"}]});
