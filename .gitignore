@@ -1,6 +1,8 @@
 private/
 dist/
+*.env
 .env*
 *.csv
 *-invite.txt
 supabase/.temp/
+

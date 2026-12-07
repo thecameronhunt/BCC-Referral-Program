@@ -1,0 +1,5 @@
+project_id = "gwnhuvdbaghcynbafpxo"
+
+[functions.referral]
+verify_jwt = false
+
