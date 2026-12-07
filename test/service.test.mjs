@@ -40,7 +40,14 @@ test('inappropriate new codes never reach commerce or reserve a member; the same
 });
 test('confirmed signup survives a lost create response and returns the same active code',async()=>{const s=backend();assert.equal((await s.call({action:'issue',code:'BCC10'},'invalid'))[0],401);assert.equal(s.discounts.length,0);
  s.timeout();assert.equal((await s.call({action:'issue',code:'BCC10'}))[0],503);const [status,d]=await s.call({action:'issue',code:'OTHER10'});assert.equal(status,200);assert.equal(d.code,'BCC10');assert.equal(s.discounts.length,1);assert.equal((await s.call({action:'status'}))[1].code,'BCC10');});
-test('existing merchant code cannot be claimed',async()=>{const s=backend();s.discounts.push({id:'merchant',trigger:{promoCode:'TAKEN10'}});assert.equal((await s.call({action:'issue',code:'TAKEN10'}))[0],409);assert.equal(s.members.length,0);});
+test('fixed signup suffix uses the same code for checkout and the leaderboard',async()=>{
+ for(const [stem,full] of [['gengar','GENGAR10'],['PORYGON2','PORYGON210'],['ROUTE10','ROUTE1010'],['ab','AB10'],['A'.repeat(22),'A'.repeat(22)+'10']]){
+   const s=backend(),[status,d]=await s.call({action:'issue',codeStem:stem});assert.equal(status,200);assert.equal(d.code,full);assert.equal(d.alias,full);assert.equal(s.discounts[0].trigger.promoCode,full);
+ }
+ const s=backend();for(const stem of ['','a','two words','A'.repeat(23),'FUCK',{}])assert.equal((await s.call({action:'issue',codeStem:stem}))[0],400);
+ assert.equal(s.discountRequests,0);assert.equal(s.members.length,0);
+});
+test('existing merchant code cannot be claimed',async()=>{const s=backend();s.discounts.push({id:'merchant',trigger:{promoCode:'TAKEN10'}});assert.equal((await s.call({action:'issue',codeStem:'taken'}))[0],409);assert.equal(s.members.length,0);});
 test('only the scheduler can publish, and upstream failure keeps previous results',async()=>{const s=backend();assert.equal((await s.call({action:'refresh'}))[0],401);assert.equal((await s.call({action:'refresh'},'a'.repeat(64)))[0],200);const first=JSON.stringify([...s.snapshots]);s.storm();assert.equal((await s.call({action:'refresh'},'a'.repeat(64)))[0],503);assert.equal(JSON.stringify([...s.snapshots]),first);});
 test('a public shopping code cannot open an invite scorecard',async()=>{const s=backend();assert.equal((await s.call({action:'invite',key:'REV10'}))[0],401);});
 

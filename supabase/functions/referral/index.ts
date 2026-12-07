@@ -163,7 +163,7 @@ async function choose(u, wanted) {
     if (m?.active) return m;
     if (!m) {
         const code = String(wanted || "").trim().toUpperCase();
-        if (!/^[A-Z0-9]{2,22}10$/.test(code)) fail(400, "Use letters and numbers and end your code in 10.");
+        if (!/^[A-Z0-9]{2,22}10$/.test(code)) fail(400, "Choose a name with 2 to 22 letters or numbers. We add 10 automatically.");
         if (blockedReferralCode(code)) fail(400, "Please choose a different referral code. Keep it family-friendly for the leaderboard.");
         const found = await sq("/v1/commerce/discounts?search=" + enc(code) + "&limit=1000");
         if (found.discounts.some((x)=>x.trigger?.promoCode?.toUpperCase() === code)) fail(409, "That code is already in use.");
@@ -224,7 +224,12 @@ Deno.serve(async (req)=>{
             };
             return json({...status, ownerAccess:await isDashboardOwner(u.id)});
         }
-        if (body.action === "issue") return json(await card(await choose(u, body.code)));
+        if (body.action === "issue") {
+            // Older signup pages send the complete code. The current form sends just the name.
+            const wanted = body.codeStem === undefined ? body.code :
+                (typeof body.codeStem === "string" ? body.codeStem.trim() + "10" : "");
+            return json(await card(await choose(u, wanted)));
+        }
         if (body.action === "claim") {
             const m = await legacy(String(body.key || ""));
             if (m.owner_id && m.owner_id !== u.id) fail(409, "This invite has already been linked.");
